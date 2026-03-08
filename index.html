@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>No Introduction's Clothing store</title>
+    <style>
+        h1{
+            color:red;
+        }
+    </style>
+    <h1> Welcome!!</h1>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        header {
+            background-color: #222;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 0.5rem;
+            width: 50%;
+        }
+
+        #search-input {
+            flex: 1;
+            padding: 0.7rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        #search-btn {
+            padding: 0.7rem 1.5rem;
+            background-color: #ff7a00;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .cart-info {
+            color: white;
+            font-size: 1rem;
+        }
+
+        .product-section {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .product-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+
+        .product-category {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 0.5rem 0;
+        }
+
+        .product-price {
+            color: #ff7a00;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .cart-btn {
+            padding: 0.6rem 1.2rem;
+            margin: 0.3rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .add-btn {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .remove-btn {
+            background-color: #dc3545;
+            color: white;
+            /* Hidden by default */
+            display: none;
+        }
+
+        .page-btn {
+            padding: 0.7rem 1.2rem;
+            border: 1px solid #222;
+            background-color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0 0.2rem;
+        }
+
+        .page-btn.active {
+            background-color: #222;
+            color: white;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search by name or category...">
+            <button id="search-btn">Search</button>
+        </div>
+        <div class="cart-info">
+            Cart Items: <span id="cart-count">0</span>
+        </div>
+    </header>
+
+    <section class="product-section">
+        <h2 id="section-heading">All Products (Page 1)</h2>
+        <div class="product-grid" id="product-grid"></div>
+        <div class="pagination" id="pagination-controls"></div>
+    </section>
+
+    <script>
+        // 20 Products across 5 categories
+        const products = [
+            { id: 1, name: "Cotton T-Shirt", category: "Wear", price: 25.99, img: "https://plus.unsplash.com/premium_photo-1718913936342-eaafff98834b?q=80&w=872&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" },
+            { id: 2, name: "Denim Jacket", category: "Wear", price: 79.99, img: "https://plus.unsplash.com/premium_photo-1698260795268-cc7e0d5c3174?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" },
+            { id: 3, name: "Running Sneakers", category: "Shoes", price: 89.99, img: "https://images.unsplash.com/photo-1739138053507-0f312a938451?q=80&w=886&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" },
+            { id: 4, name: "Leather Boots", category: "Shoes", price: 129.99, img: "https://images.unsplash.com/photo-1639270602419-6392f0723174?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" },
+            { id: 5, name: "Chino Trousers", category: "Trousers", price: 49.99, img: "https://images.unsplash.com/photo-1628519662791-c13362859149?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" },
+            { id: 6, name: "Skinny Jeans", category: "Trousers", price: 69.99, img: "https://images.unsplash.com/photo-1600785381373-703ca5953d42?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" },
+            { id: 7, name: "Aviator Sunglasses", category: "Glasses", price: 59.99, img: "https://images.unsplash.com/photo-1628013266411-a2dd63e6370d?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" },
+            { id: 8, name: "Reading Glasses", category: "Glasses", price: 39.99, img: "https://plus.unsplash.com/premium_photo-1670424200453-cde113bb085d?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" },
+            { id: 9, name: "Cotton Boxers", category: "Underwears", price: 14.99, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNbNIXKlb5Es8QnuYgIQ4-K6hNvu_cxC_K5BY1ma0L2A&s=10" },
+            { id: 10, name: "Classic Briefs", category: "Underwears", price: 12.99, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHc6fH7wglXqiKSIBz2WPzCbUb1aWt0UhteWodpgGofA&s" },
+            { id: 11, name: "Fleece Hoodie", category: "Wear", price: 59.99, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMHU3zSR-xGbRwc49WoXMXRaSqVY9lgREuOAlbp0DbASFIZbdD9EA1ci4&s=10" },
+            { id: 12, name: "Polo Shirt", category: "Wear", price: 39.99, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvwHreVJOOKbQinfXF-TNJ0lJfvdlkdoAa-doNxBWM1m9WR0qcUVWxHbk&s=10" },
+            { id: 13, name: "Basketball Shoes", category: "Shoes", price: 119.99, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT28rK8sFlO-XUmbJ73FdSEC-v1ndKfQOUWCRQ5Casw_g&s=10" },
+            { id: 14, name: "Beach Sandals", category: "Shoes", price: 34.99, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2O5o8T5ZeZjlCtuBgDjNCEsTGBPOP7oseE_9NBAwYhA&s=10" },
+            { id: 15, name: "Cargo Trousers", category: "Trousers", price: 59.99, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTZAvwfuy8g9K6iOeAtK7F369sFol6K6tIR3SnFrF2ahg&s=10" },
+            { id: 16, name: "Track Pants", category: "Trousers", price: 44.99, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEMRyubyp5nmaYz4K180tmEYsQyaaULQP41f6OaFmZwQ&s=10" },
+            { id: 17, name: "Prescription Glasses", category: "Glasses", price: 89.99, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7_gkRIr6eXuzL2xRFCDym40rjb4dBYza8fTnNnJ7Qyg&s=10" },
+            { id: 18, name: "Sports Sunglasses", category: "Glasses", price: 49.99, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyMF3op0rfb7lIpTRyQMalZjFONfTiEbtee8NgBcWv3A&s" },
+            { id: 19, name: "Boxer Briefs", category: "Underwears", price: 16.99, img: "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/AB4623s.jpg?im=Resize,width=750" },
+            { id: 20, name: "Cotton Thongs", category: "Underwears", price: 9.99, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvEdEQfdqFFEf4ArLVrlyOcz7dx4LduzsUsxlvAawOUw&s=10" }
+        ];
+
+        // App State
+        let cart = new Set();
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let filteredProducts = [...products];
+
+        // DOM Elements
+        const productGrid = document.getElementById('product-grid');
+        const pagination = document.getElementById('pagination-controls');
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const cartCount = document.getElementById('cart-count');
+        const sectionHeading = document.getElementById('section-heading');
+
+        // Render Products to Grid
+        function renderProducts() {
+            productGrid.innerHTML = '';
+            
+            if (filteredProducts.length === 0) {
+                productGrid.innerHTML = '<div class="no-results">No matching products found!</div>';
+                return;
+            }
+
+            // Calculate items for current page
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const endIdx = startIdx + itemsPerPage;
+            const pageItems = filteredProducts.slice(startIdx, endIdx);
+
+            // Create product cards
+            pageItems.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.dataset.productId = product.id;
+
+                card.innerHTML = `
+                    <img src="${product.img}" alt="${product.name}" class="product-img">
+                    <h3>${product.name}</h3>
+                    <p class="product-category">${product.category}</p>
+                    <p class="product-price">$${product.price.toFixed(2)}</p>
+                    <button class="cart-btn add-btn" id="add-${product.id}">Add to Cart</button>
+                    <button class="cart-btn remove-btn" id="remove-${product.id}">Remove from Cart</button>
+                `;
+
+                productGrid.appendChild(card);
+
+                // Set initial button visibility
+                if (cart.has(product.id)) {
+                    document.getElementById(`add-${product.id}`).style.display = 'none';
+                    document.getElementById(`remove-${product.id}`).style.display = 'inline-block';
+                } else {
+                    document.getElementById(`add-${product.id}`).style.display = 'inline-block';
+                    document.getElementById(`remove-${product.id}`).style.display = 'none';
+                }
+
+                // Attach button event listeners
+                document.getElementById(`add-${product.id}`).addEventListener('click', () => addToCart(product.id));
+                document.getElementById(`remove-${product.id}`).addEventListener('click', () => removeFromCart(product.id));
+            });
+        }
+
+        // Render Pagination Buttons
+        function renderPagination() {
+            pagination.innerHTML = '';
+            const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+            
+            if (totalPages <= 1) return;
+
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement('button');
+                btn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                btn.textContent = i;
+                btn.addEventListener('click', () => {
+                    currentPage = i;
+                    renderProducts();
+                    updateSectionHeading();
+                });
+                pagination.appendChild(btn);
+            }
+        }
+
+        // Update Section Heading
+        function updateSectionHeading() {
+            sectionHeading.textContent = filteredProducts.length !== products.length
+                ? `Search Results (Page ${currentPage})`
+                : `All Products (Page ${currentPage})`;
+        }
+
+        // Add to Cart Function
+        function addToCart(productId) {
+            cart.add(productId);
+            cartCount.textContent = cart.size;
+            
+            // Toggle button visibility
+            document.getElementById(`add-${productId}`).style.display = 'none';
+            document.getElementById(`remove-${productId}`).style.display = 'inline-block';
+        }
+
+        // Remove from Cart Function
+        function removeFromCart(productId) {
+            cart.delete(productId);
+            cartCount.textContent = cart.size;
+            
+            // Toggle button visibility
+            document.getElementById(`add-${productId}`).style.display = 'inline-block';
+            document.getElementById(`remove-${productId}`).style.display = 'none';
+        }
+
+        // Handle Search
+        function handleSearch() {
+            const query = searchInput.value.trim().toLowerCase();
+            filteredProducts = products.filter(item => 
+                item.name.toLowerCase().includes(query) || 
+                item.category.toLowerCase().includes(query)
+            );
+            currentPage = 1;
+            renderProducts();
+            renderPagination();
+            updateSectionHeading();
+        }
+
+        // Event Listeners
+        searchBtn.addEventListener('click', handleSearch);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSearch();
+        });
+
+        // Initial Load
+        renderProducts();
+        renderPagination();
+        updateSectionHeading();
+    </script>
+</body>
+</html>
